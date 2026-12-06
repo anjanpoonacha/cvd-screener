@@ -3,20 +3,24 @@
  *
  * Usage:
  *   bun src/scan.ts                           # default 40 stocks
- *   bun src/scan.ts --symbols stocks.txt      # custom list
+ *   bun src/scan.ts --symbols stocks.txt      # custom file
+ *   bun src/scan.ts --screen ppc-no-sma       # MarketInOut screener by name
+ *   bun src/scan.ts --screen eed4a72303564710 # MarketInOut screener by API key
  *   bun src/scan.ts --rising                  # only rising CVD/CDV
  *   bun src/scan.ts --divergence              # only divergences
- *   bun src/scan.ts --concurrency 8           # parallel connections (default 6)
+ *   bun src/scan.ts --concurrency 8           # parallel connections (default 7)
  */
 
 import { getAuthToken, getCVDInputs, getCDVInputs } from "./auth";
 import { createPool } from "./pool";
 import { analyze } from "./analyze";
 import { DEFAULT_SYMBOLS } from "./symbols";
+import { fetchScreen, SCREENS } from "./marketinout";
 import type { CVDAnalysis } from "./types";
 
 const args = process.argv.slice(2);
 const symbolsFile = args.includes("--symbols") ? args[args.indexOf("--symbols") + 1] : null;
+const screenArg = args.includes("--screen") ? args[args.indexOf("--screen") + 1] : null;
 const filterRising = args.includes("--rising");
 const filterDivergence = args.includes("--divergence");
 const concurrency = args.includes("--concurrency")
@@ -25,7 +29,16 @@ const slots = args.includes("--slots")
   ? parseInt(args[args.indexOf("--slots") + 1]) : 1;
 
 let symbols = DEFAULT_SYMBOLS;
-if (symbolsFile) {
+let screenName = "";
+
+if (screenArg) {
+  const apiKey = (SCREENS as Record<string, string>)[screenArg] || screenArg;
+  screenName = screenArg;
+  console.log(`\n📡 Fetching MarketInOut screen: ${screenName}...`);
+  const stocks = await fetchScreen(apiKey);
+  symbols = stocks.map(s => s.symbol);
+  console.log(`   ${stocks.length} stocks from screener`);
+} else if (symbolsFile) {
   const text = await Bun.file(symbolsFile).text();
   symbols = text.split("\n").map(s => s.trim()).filter(s => s && !s.startsWith("#"));
 }
