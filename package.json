@@ -1,0 +1,16 @@
+{
+  "name": "cvd-screener",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "scan": "bun src/scan.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/ws": "^8.5.13"
+  }
+}
