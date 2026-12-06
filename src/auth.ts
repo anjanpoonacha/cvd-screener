@@ -51,7 +51,7 @@ let cdvCache: { inputs: Record<string, unknown>; fetchedAt: number } | null = nu
 
 /**
  * CVD = TradingView built-in "Cumulative Volume Delta" (STD;Cumulative%1Volume%1Delta v9.0)
- * Anchor: 12M, daily timeframe
+ * Anchor: 12M (yearly cumulative — NOT daily reset)
  */
 export async function getCVDInputs(): Promise<Record<string, unknown>> {
   if (!cvdCache || Date.now() - cvdCache.fetchedAt > 24 * 60 * 60 * 1000) {
@@ -79,6 +79,11 @@ export async function getCVDInputs(): Promise<Record<string, unknown>> {
       if (inp.isHidden) continue;
       inputs[inp.id] = { v: inp.defval, f: !!inp.isFake, t: inp.type };
     }
+
+    // Override anchor from "1D" to "12M" — we need cumulative across days,
+    // not daily-reset values. With "1D" each bar is independent intraday delta.
+    (inputs.in_0 as any).v = "12M";
+
     cvdCache = { inputs, fetchedAt: Date.now() };
   }
   return structuredClone(cvdCache.inputs);
