@@ -57,22 +57,22 @@ const bearDiv = classified
 const lines: string[] = [];
 
 if (accum.length > 0) {
-  lines.push(`###${dateStr}_ACCUM`);
+  lines.push(`###${dateStr}_ACCUM,`);
   for (const r of accum) lines.push(r.symbol);
 }
 
 if (bottoming.length > 0) {
-  lines.push(`###${dateStr}_BOTTOM`);
+  lines.push(`###${dateStr}_BOTTOM,`);
   for (const r of bottoming) lines.push(r.symbol);
 }
 
 if (bullDiv.length > 0) {
-  lines.push(`###${dateStr}_BULL_DIV`);
+  lines.push(`###${dateStr}_BULL_DIV,`);
   for (const r of bullDiv) lines.push(r.symbol);
 }
 
 if (bearDiv.length > 0) {
-  lines.push(`###${dateStr}_BEAR_DIV`);
+  lines.push(`###${dateStr}_BEAR_DIV,`);
   for (const r of bearDiv) lines.push(r.symbol);
 }
 
