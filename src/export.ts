@@ -58,22 +58,22 @@ const lines: string[] = [];
 
 if (accum.length > 0) {
   lines.push(`###${dateStr}_ACCUM,`);
-  for (const r of accum) lines.push(r.symbol);
+  lines.push(accum.map(r => r.symbol).join(","));
 }
 
 if (bottoming.length > 0) {
   lines.push(`###${dateStr}_BOTTOM,`);
-  for (const r of bottoming) lines.push(r.symbol);
+  lines.push(bottoming.map(r => r.symbol).join(","));
 }
 
 if (bullDiv.length > 0) {
   lines.push(`###${dateStr}_BULL_DIV,`);
-  for (const r of bullDiv) lines.push(r.symbol);
+  lines.push(bullDiv.map(r => r.symbol).join(","));
 }
 
 if (bearDiv.length > 0) {
   lines.push(`###${dateStr}_BEAR_DIV,`);
-  for (const r of bearDiv) lines.push(r.symbol);
+  lines.push(bearDiv.map(r => r.symbol).join(","));
 }
 
 const output = lines.join("\n") + "\n";
