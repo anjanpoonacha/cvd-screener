@@ -183,8 +183,8 @@ const bullDiv = classified.filter(r => r.tags.includes("bull-div"))
 const bearDiv = classified.filter(r => r.tags.includes("bear-div"))
   .sort((a, b) => b.priceChange20d - a.priceChange20d);
 
-printGroup("⏳ BOTTOMING — CVD stopped making new lows (was ▼60d, now flat/up 20d)", bottoming);
 printGroup("🟢 ACCUMULATION — CVD rising across 20d/40d/60d", accumulating);
+printGroup("⏳ BOTTOMING — CVD stopped making new lows (was ▼60d, now flat/up 20d)", bottoming);
 printGroup("🐂 BULLISH DIVERGENCE — Price ↓20d but CVD ▲ or bottoming", bullDiv);
 printGroup("🐻 BEARISH DIVERGENCE — Price ↑20d but CVD ▼", bearDiv);
 

@@ -56,14 +56,14 @@ const bearDiv = classified
 
 const lines: string[] = [];
 
-if (bottoming.length > 0) {
-  lines.push(`###${dateStr}_BOTTOM`);
-  for (const r of bottoming) lines.push(r.symbol);
-}
-
 if (accum.length > 0) {
   lines.push(`###${dateStr}_ACCUM`);
   for (const r of accum) lines.push(r.symbol);
+}
+
+if (bottoming.length > 0) {
+  lines.push(`###${dateStr}_BOTTOM`);
+  for (const r of bottoming) lines.push(r.symbol);
 }
 
 if (bullDiv.length > 0) {
