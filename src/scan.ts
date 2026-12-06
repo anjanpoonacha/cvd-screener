@@ -1,14 +1,15 @@
 /**
  * CVD Screener — fast parallel scan of NSE stocks.
  *
- * Reports raw CVD/CDV data at multiple timeframes. No trend classification —
- * the data speaks for itself.
+ * Reports raw CVD/CDV data at multiple timeframes.
+ * Caches raw TradingView data per symbol per day — re-runs are instant.
  *
  * Usage:
  *   bun src/scan.ts                           # default 40 stocks
  *   bun src/scan.ts --symbols stocks.txt      # custom file
  *   bun src/scan.ts --screen ppc              # MarketInOut screener
  *   bun src/scan.ts --concurrency 8           # parallel connections (default 7)
+ *   bun src/scan.ts --no-cache                # skip cache, force fresh fetch
  */
 
 import { getAuthToken, getCVDInputs, getCDVInputs } from "./auth";
@@ -16,7 +17,8 @@ import { createPool } from "./pool";
 import { analyze } from "./analyze";
 import { DEFAULT_SYMBOLS } from "./symbols";
 import { fetchScreen } from "./marketinout";
-import type { CVDAnalysis } from "./types";
+import { getCached, setCached, getCachedCount, clearOldCache, closeCache } from "./cache";
+import type { CVDAnalysis, FetchResult } from "./types";
 
 const args = process.argv.slice(2);
 const symbolsFile = args.includes("--symbols") ? args[args.indexOf("--symbols") + 1] : null;
@@ -25,6 +27,7 @@ const concurrency = args.includes("--concurrency")
   ? parseInt(args[args.indexOf("--concurrency") + 1]) : 7;
 const slots = args.includes("--slots")
   ? parseInt(args[args.indexOf("--slots") + 1]) : 1;
+const noCache = args.includes("--no-cache");
 
 let symbols = DEFAULT_SYMBOLS;
 
@@ -38,34 +41,37 @@ if (screenArg) {
   symbols = text.split("\n").map(s => s.trim()).filter(s => s && !s.startsWith("#"));
 }
 
-console.log(`\n🔍 CVD Screener — ${symbols.length} stocks, ${concurrency}×${slots} slots`);
+// --- Check cache ---
+const results: CVDAnalysis[] = [];
+let cachedHits = 0;
+let toFetch: string[] = [];
+
+if (noCache) {
+  toFetch = symbols;
+} else {
+  for (const sym of symbols) {
+    const cached = getCached(sym);
+    if (cached) {
+      const a = analyze(sym, cached.bars, cached.cvd, cached.cdv, cached.meta?.description || "");
+      results.push(a);
+      cachedHits++;
+    } else {
+      toFetch.push(sym);
+    }
+  }
+}
+
+const deleted = clearOldCache();
+
+console.log(`\n🔍 CVD Screener — ${symbols.length} stocks`);
+if (cachedHits > 0) console.log(`   💾 ${cachedHits} from cache, ${toFetch.length} to fetch`);
+if (deleted > 0) console.log(`   🗑️  ${deleted} old cache entries cleaned`);
 console.log("─".repeat(90));
 
 const t0 = performance.now();
 
-const token = await getAuthToken();
-console.log(`✅ Auth token acquired`);
-
-const [cvdInputs, cdvInputs] = await Promise.all([getCVDInputs(), getCDVInputs()]);
-console.log(`✅ Indicator scripts loaded`);
-
-const pool = await createPool(token, {
-  concurrency,
-  slotsPerWorker: slots,
-  timeframe: "1D",
-  barCount: 120,
-  cvdInputs,
-  cdvInputs,
-});
-console.log(`✅ ${pool.workerCount} connections × ${slots} slots = ${pool.workerCount * slots} parallel lanes\n`);
-
-const results: CVDAnalysis[] = [];
-let errors = 0;
-let done = 0;
-
 function fmtPct(v: number, width = 4): string {
-  const s = (v * 100).toFixed(0);
-  return s.padStart(width);
+  return (v * 100).toFixed(0).padStart(width);
 }
 
 function fmtLvl(v: number): string {
@@ -80,39 +86,75 @@ function fmtPrice(v: number): string {
   return `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
 }
 
-await pool.fetchAll(symbols, (sym, data, error) => {
-  done++;
-  const pct = ((done / symbols.length) * 100).toFixed(0);
-
-  if (error) {
-    console.error(`  ❌ ${sym}: ${error}`);
-    errors++;
-    return;
-  }
-
-  if (!data) return;
-
-  const a = analyze(sym, data.bars, data.cvd, data.cdv, data.meta?.description || "");
-  results.push(a);
-
+function printResult(a: CVDAnalysis, pct: string, tag = "") {
   console.log(
-    `  [${pct.padStart(3)}%] ${sym.padEnd(20)} ₹${a.price.toFixed(0).padStart(7)} | ` +
+    `  [${pct.padStart(3)}%] ${a.symbol.padEnd(20)} ₹${a.price.toFixed(0).padStart(7)} | ` +
     `CVD ${fmtPct(a.cvdMono10d)}% ${fmtLvl(a.cvdLevel40d)} | ` +
     `CDV ${fmtPct(a.cdvMono10d)}% ${fmtLvl(a.cdvLevel40d)} | ` +
-    `Δ20d ${fmtPrice(a.priceChange20d)}`
+    `Δ20d ${fmtPrice(a.priceChange20d)}${tag}`
   );
-});
+}
 
-pool.close();
+// Print cached results first
+if (cachedHits > 0) {
+  for (const a of results) {
+    printResult(a, "💾", " 💾");
+  }
+}
+
+// Fetch uncached
+let errors = 0;
+
+if (toFetch.length > 0) {
+  const token = await getAuthToken();
+  const [cvdInputs, cdvInputs] = await Promise.all([getCVDInputs(), getCDVInputs()]);
+
+  const pool = await createPool(token, {
+    concurrency,
+    slotsPerWorker: slots,
+    timeframe: "1D",
+    barCount: 120,
+    cvdInputs,
+    cdvInputs,
+  });
+  console.log(`✅ ${pool.workerCount} connections × ${slots} slots = ${pool.workerCount * slots} lanes for ${toFetch.length} symbols\n`);
+
+  let fetchDone = 0;
+
+  await pool.fetchAll(toFetch, (sym, data, error) => {
+    fetchDone++;
+    const pct = (((cachedHits + fetchDone) / symbols.length) * 100).toFixed(0);
+
+    if (error) {
+      console.error(`  ❌ ${sym}: ${error}`);
+      errors++;
+      return;
+    }
+
+    if (!data) return;
+
+    // Cache the raw data
+    setCached(sym, data);
+
+    const a = analyze(sym, data.bars, data.cvd, data.cdv, data.meta?.description || "");
+    results.push(a);
+    printResult(a, pct);
+  });
+
+  pool.close();
+} else {
+  console.log(`\n✅ All ${symbols.length} symbols served from cache\n`);
+}
+
+closeCache();
 
 const elapsed = ((performance.now() - t0) / 1000).toFixed(1);
 const perSec = (results.length / parseFloat(elapsed)).toFixed(1);
 
 console.log("\n" + "═".repeat(90));
-console.log(`⏱️  ${elapsed}s total | ${perSec} stocks/sec | ${results.length} ok, ${errors} errors`);
+console.log(`⏱️  ${elapsed}s total | ${cachedHits} cached + ${results.length - cachedHits} fetched | ${results.length} ok, ${errors} errors`);
 
 // --- Group by pattern ---
-// Sort by combined CVD+CDV level (40d) to surface strongest accumulation/distribution
 const sorted = [...results].sort((a, b) =>
   (b.cvdLevel40d + b.cdvLevel40d) - (a.cvdLevel40d + a.cdvLevel40d)
 );
@@ -134,13 +176,9 @@ function printGroup(title: string, items: CVDAnalysis[]) {
   }
 }
 
-// Strong accumulation: both CVD and CDV level40d positive
 const accumulating = sorted.filter(r => r.cvdLevel40d > 0.1 && r.cdvLevel40d > 0.02);
-// Strong distribution: both negative
 const distributing = sorted.filter(r => r.cvdLevel40d < -0.1 && r.cdvLevel40d < -0.02).reverse();
-// Divergence: price up 5%+ but CVD level40d negative
 const bearDiv = sorted.filter(r => r.priceChange20d > 5 && r.cvdLevel40d < -0.05);
-// Divergence: price down but CVD level40d positive
 const bullDiv = sorted.filter(r => r.priceChange20d < -2 && r.cvdLevel40d > 0.1);
 
 printGroup("🟢 ACCUMULATION (CVD ▲ + CDV ▲ over 40d)", accumulating);
