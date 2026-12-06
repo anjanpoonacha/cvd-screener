@@ -80,10 +80,6 @@ export async function getCVDInputs(): Promise<Record<string, unknown>> {
       inputs[inp.id] = { v: inp.defval, f: !!inp.isFake, t: inp.type };
     }
 
-    // Override anchor from "1D" to "12M" — we need cumulative across days,
-    // not daily-reset values. With "1D" each bar is independent intraday delta.
-    (inputs.in_0 as any).v = "12M";
-
     cvdCache = { inputs, fetchedAt: Date.now() };
   }
   return structuredClone(cvdCache.inputs);

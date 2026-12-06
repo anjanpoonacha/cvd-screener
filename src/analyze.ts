@@ -1,19 +1,37 @@
 import type { Bar, CVDPoint, CVDAnalysis } from "./types";
 
 /**
- * Monotonicity score: fraction of consecutive-day steps that go UP.
- * 1.0 = perfectly rising every day, 0.0 = falling every day.
- * This is NOT a random lookback — it checks the SHAPE of the curve.
+ * Monotonicity score: fraction of bars where net delta was positive.
+ *
+ * Uses close > open when OHLC data is real (CVD built-in).
+ * Falls back to close > prev_close when open is a sentinel (CDV community script
+ * outputs open=1e100 because it's a line, not candles).
+ *
+ * Works with ANY CVD anchor period:
+ *   - 1D anchor: open=0, so close>open = positive daily delta
+ *   - 12M anchor: open=prev_close, so close>open = delta increased that day
  */
 function monotonicity(points: CVDPoint[], days: number): number {
   if (points.length < 2) return 0.5;
   const tail = points.slice(-days);
-  if (tail.length < 2) return 0.5;
+  if (tail.length < 1) return 0.5;
+
+  // Detect sentinel open values (CDV community script uses ~1e100)
+  const hasRealOpen = tail.some(p => Math.abs(p.o) < 1e50);
+
   let up = 0;
-  for (let i = 1; i < tail.length; i++) {
-    if (tail[i].c > tail[i - 1].c) up++;
+  if (hasRealOpen) {
+    for (const p of tail) {
+      if (p.c > p.o) up++;
+    }
+    return up / tail.length;
+  } else {
+    // Line-only output: compare consecutive closes
+    for (let i = 1; i < tail.length; i++) {
+      if (tail[i].c > tail[i - 1].c) up++;
+    }
+    return tail.length > 1 ? up / (tail.length - 1) : 0.5;
   }
-  return up / (tail.length - 1);
 }
 
 function priceChangePct(bars: Bar[], days: number): number {
