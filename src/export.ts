@@ -58,17 +58,17 @@ const lines: string[] = [];
 
 if (accum.length > 0) {
   lines.push(`###${dateStr}_ACCUM,`);
-  lines.push(accum.map(r => r.symbol).join(","));
+  lines.push(accum.map(r => r.symbol).join(",") + ",");
 }
 
 if (bottoming.length > 0) {
   lines.push(`###${dateStr}_BOTTOM,`);
-  lines.push(bottoming.map(r => r.symbol).join(","));
+  lines.push(bottoming.map(r => r.symbol).join(",") + ",");
 }
 
 if (bullDiv.length > 0) {
   lines.push(`###${dateStr}_BULL_DIV,`);
-  lines.push(bullDiv.map(r => r.symbol).join(","));
+  lines.push(bullDiv.map(r => r.symbol).join(",") + ",");
 }
 
 if (bearDiv.length > 0) {
