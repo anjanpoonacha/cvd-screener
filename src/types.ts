@@ -37,16 +37,20 @@ export interface CVDAnalysis {
   priceChange5d: number;
   priceChange10d: number;
   priceChange20d: number;
-  cvdTrend: "rising" | "falling" | "flat";
-  cdvTrend: "rising" | "falling" | "flat";
-  cvdMonotonicity5d: number;  // % of consecutive-up steps in last 5 days
-  cvdMonotonicity10d: number;
-  cvdMonotonicity20d: number;
-  cdvMonotonicity5d: number;
-  cdvMonotonicity10d: number;
-  cdvMonotonicity20d: number;
-  divergence: "bullish" | "bearish" | "none";
-  divergenceDetail: string;
-}
 
-export type TrendWindow = 5 | 10 | 20;
+  // CVD (TradingView built-in) — real intrabar delta
+  cvdMono5d: number;    // % of last 5 bars with positive delta
+  cvdMono10d: number;
+  cvdMono20d: number;
+  cvdLevel20d: number;  // net delta sum 20d, normalized -1..+1
+  cvdLevel40d: number;
+  cvdLevel60d: number;
+
+  // CDV (community script) — candle-shape heuristic
+  cdvMono5d: number;
+  cdvMono10d: number;
+  cdvMono20d: number;
+  cdvLevel20d: number;
+  cdvLevel40d: number;
+  cdvLevel60d: number;
+}
