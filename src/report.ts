@@ -124,6 +124,7 @@ tr:hover { background: #161b22; }
 .group-header td { padding: 10px 6px; font-weight: 700; font-size: 13px; color: #f0f6fc; border-bottom: 2px solid #30363d; }
 .sep { border-left: 2px solid #30363d; }
 .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+.badge-bottom { background: #1a2a3a; color: #58a6ff; }
 .badge-accum { background: #0d4429; color: #3fb950; }
 .badge-distrib { background: #4a1d1d; color: #f85149; }
 .badge-bull { background: #1a3a2a; color: #56d364; }
@@ -139,13 +140,12 @@ tr:hover { background: #161b22; }
   <input type="text" id="search" placeholder="Search symbol..." autofocus>
   <select id="filter">
     <option value="all">All stocks</option>
+    <option value="bottom">⏳ Bottoming</option>
     <option value="accum">🟢 Accumulation</option>
-    <option value="distrib">🔴 Distribution</option>
     <option value="bull">🐂 Bullish Divergence</option>
     <option value="bear">🐻 Bearish Divergence</option>
     <option value="cvd-up">CVD level40d ▲+</option>
     <option value="cvd-down">CVD level40d ▼+</option>
-    <option value="cdv-up">CDV level40d ▲+</option>
   </select>
   <label><input type="checkbox" id="hideFlat"> Hide flat</label>
   <span class="count" id="count"></span>
@@ -181,13 +181,15 @@ const source = ${JSON.stringify(source)};
 const total = DATA.length;
 
 function tag(r) {
-  const accum = r.cvdL40 > 0.1 && r.cdvL40 > 0.02;
-  const distrib = r.cvdL40 < -0.1 && r.cdvL40 < -0.02;
-  const bull = r.p20d < -2 && r.cvdL40 > 0.1;
+  const wasFalling = r.cvdL60 < -0.1;
+  const stoppedFalling = r.cvdL20 > -0.05;
+  const bottom = wasFalling && stoppedFalling;
+  const accum = r.cvdL20 > 0.1 && r.cvdL40 > 0.1 && r.cvdL60 > 0.1;
+  const bull = r.p20d < -2 && (r.cvdL40 > 0.1 || bottom);
   const bear = r.p20d > 5 && r.cvdL40 < -0.05;
   const tags = [];
+  if (bottom) tags.push("bottom");
   if (accum) tags.push("accum");
-  if (distrib) tags.push("distrib");
   if (bull) tags.push("bull");
   if (bear) tags.push("bear");
   return tags;
@@ -230,8 +232,8 @@ function fmtMono(v) { return (v * 100).toFixed(0) + "%"; }
 
 function badgeHTML(tags) {
   return tags.map(t => {
+    if (t === "bottom") return '<span class="badge badge-bottom">BOTTOM</span>';
     if (t === "accum") return '<span class="badge badge-accum">ACCUM</span>';
-    if (t === "distrib") return '<span class="badge badge-distrib">DISTR</span>';
     if (t === "bull") return '<span class="badge badge-bull">BULL DIV</span>';
     if (t === "bear") return '<span class="badge badge-bear">BEAR DIV</span>';
   }).join(" ");
@@ -244,8 +246,8 @@ function render() {
 
   let rows = DATA.filter(r => {
     if (q && !r.symbol.includes(q) && !r.desc.toUpperCase().includes(q)) return false;
+    if (f === "bottom" && !r._tags.includes("bottom")) return false;
     if (f === "accum" && !r._tags.includes("accum")) return false;
-    if (f === "distrib" && !r._tags.includes("distrib")) return false;
     if (f === "bull" && !r._tags.includes("bull")) return false;
     if (f === "bear" && !r._tags.includes("bear")) return false;
     if (f === "cvd-up" && r.cvdL40 <= 0.1) return false;

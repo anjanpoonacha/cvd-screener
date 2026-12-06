@@ -27,7 +27,6 @@ function monotonicity(points: CVDPoint[], days: number): number {
 
 /**
  * Net delta sum over N days, normalized to -1..+1 range.
- * For OHLC: sum(close - open). For line: endpoint change.
  */
 function levelChange(points: CVDPoint[], days: number): number {
   if (points.length < days + 1) return 0;
@@ -80,4 +79,44 @@ export function analyze(symbol: string, bars: Bar[], cvd: CVDPoint[], cdv: CVDPo
     cdvLevel40d: levelChange(cdv, 40),
     cdvLevel60d: levelChange(cdv, 50),
   };
+}
+
+/**
+ * Classify stocks into the three signal groups.
+ *
+ * 1. BOTTOMING: CVD was falling over 60d but has stopped making new lows.
+ *    The selling dried up — earliest signal before accumulation confirms.
+ *
+ * 2. ACCUMULATION: CVD rising across all windows. Confirmed buying pressure.
+ *
+ * 3. DIVERGENCE: Price and CVD moving in opposite directions.
+ *    - Bullish: price ↓ but CVD ↑ or bottoming
+ *    - Bearish: price ↑ but CVD ↓
+ */
+export function classify(r: CVDAnalysis): string[] {
+  const tags: string[] = [];
+
+  // Bottoming: was falling (60d negative) but recent 20d flat-to-up
+  const wasFalling = r.cvdLevel60d < -0.1;
+  const stoppedFalling = r.cvdLevel20d > -0.05;
+  if (wasFalling && stoppedFalling) {
+    tags.push("bottoming");
+  }
+
+  // Pure accumulation: CVD positive at all windows
+  if (r.cvdLevel20d > 0.1 && r.cvdLevel40d > 0.1 && r.cvdLevel60d > 0.1) {
+    tags.push("accumulation");
+  }
+
+  // Bullish divergence: price down but CVD up or bottoming
+  if (r.priceChange20d < -2 && (r.cvdLevel40d > 0.1 || (wasFalling && stoppedFalling))) {
+    tags.push("bull-div");
+  }
+
+  // Bearish divergence: price up but CVD falling
+  if (r.priceChange20d > 5 && r.cvdLevel40d < -0.05) {
+    tags.push("bear-div");
+  }
+
+  return tags;
 }

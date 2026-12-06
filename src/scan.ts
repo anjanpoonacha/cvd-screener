@@ -14,7 +14,7 @@
 
 import { getAuthToken, getCVDInputs, getCDVInputs } from "./auth";
 import { createPool } from "./pool";
-import { analyze } from "./analyze";
+import { analyze, classify } from "./analyze";
 import { DEFAULT_SYMBOLS } from "./symbols";
 import { fetchScreen } from "./marketinout";
 import { getCached, setCached, getCachedCount, clearOldCache, closeCache } from "./cache";
@@ -154,11 +154,7 @@ const perSec = (results.length / parseFloat(elapsed)).toFixed(1);
 console.log("\n" + "═".repeat(90));
 console.log(`⏱️  ${elapsed}s total | ${cachedHits} cached + ${results.length - cachedHits} fetched | ${results.length} ok, ${errors} errors`);
 
-// --- Group by pattern ---
-const sorted = [...results].sort((a, b) =>
-  (b.cvdLevel40d + b.cdvLevel40d) - (a.cvdLevel40d + a.cdvLevel40d)
-);
-
+// --- Group by signal ---
 function printGroup(title: string, items: CVDAnalysis[]) {
   console.log(`\n${title} (${items.length}):`);
   if (items.length === 0) { console.log("   (none)"); return; }
@@ -176,15 +172,21 @@ function printGroup(title: string, items: CVDAnalysis[]) {
   }
 }
 
-const accumulating = sorted.filter(r => r.cvdLevel40d > 0.1 && r.cdvLevel40d > 0.02);
-const distributing = sorted.filter(r => r.cvdLevel40d < -0.1 && r.cdvLevel40d < -0.02).reverse();
-const bearDiv = sorted.filter(r => r.priceChange20d > 5 && r.cvdLevel40d < -0.05);
-const bullDiv = sorted.filter(r => r.priceChange20d < -2 && r.cvdLevel40d > 0.1);
+const classified = results.map(r => ({ ...r, tags: classify(r) }));
 
-printGroup("🟢 ACCUMULATION (CVD ▲ + CDV ▲ over 40d)", accumulating);
-printGroup("🔴 DISTRIBUTION (CVD ▼ + CDV ▼ over 40d)", distributing);
-printGroup("🐂 BULLISH DIVERGENCE (Price ↓ but CVD ▲ 40d)", bullDiv);
-printGroup("🐻 BEARISH DIVERGENCE (Price ↑ but CVD ▼ 40d)", bearDiv);
+const bottoming = classified.filter(r => r.tags.includes("bottoming"))
+  .sort((a, b) => b.cvdLevel20d - a.cvdLevel20d);
+const accumulating = classified.filter(r => r.tags.includes("accumulation"))
+  .sort((a, b) => (b.cvdLevel40d + b.cvdLevel60d) - (a.cvdLevel40d + a.cvdLevel60d));
+const bullDiv = classified.filter(r => r.tags.includes("bull-div"))
+  .sort((a, b) => a.priceChange20d - b.priceChange20d);
+const bearDiv = classified.filter(r => r.tags.includes("bear-div"))
+  .sort((a, b) => b.priceChange20d - a.priceChange20d);
+
+printGroup("⏳ BOTTOMING — CVD stopped making new lows (was ▼60d, now flat/up 20d)", bottoming);
+printGroup("🟢 ACCUMULATION — CVD rising across 20d/40d/60d", accumulating);
+printGroup("🐂 BULLISH DIVERGENCE — Price ↓20d but CVD ▲ or bottoming", bullDiv);
+printGroup("🐻 BEARISH DIVERGENCE — Price ↑20d but CVD ▼", bearDiv);
 
 console.log(`\n📊 ${results.length} scanned, ${errors} errors`);
 
