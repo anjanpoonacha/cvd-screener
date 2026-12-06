@@ -15,7 +15,7 @@ import { getAuthToken, getCVDInputs, getCDVInputs } from "./auth";
 import { createPool } from "./pool";
 import { analyze } from "./analyze";
 import { DEFAULT_SYMBOLS } from "./symbols";
-import { fetchScreen, SCREENS } from "./marketinout";
+import { fetchScreen, listScreens } from "./marketinout";
 import type { CVDAnalysis } from "./types";
 
 const args = process.argv.slice(2);
@@ -32,10 +32,9 @@ let symbols = DEFAULT_SYMBOLS;
 let screenName = "";
 
 if (screenArg) {
-  const apiKey = (SCREENS as Record<string, string>)[screenArg] || screenArg;
   screenName = screenArg;
   console.log(`\n📡 Fetching MarketInOut screen: ${screenName}...`);
-  const stocks = await fetchScreen(apiKey);
+  const stocks = await fetchScreen(screenArg);
   symbols = stocks.map(s => s.symbol);
   console.log(`   ${stocks.length} stocks from screener`);
 } else if (symbolsFile) {
