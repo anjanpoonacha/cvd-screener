@@ -5,6 +5,7 @@
   "scripts": {
     "scan": "bun src/scan.ts",
     "report": "bun src/report.ts",
+    "export": "bun src/export.ts",
     "screens": "bun src/marketinout.ts list",
     "test": "bun test"
   },
