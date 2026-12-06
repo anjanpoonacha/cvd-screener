@@ -32,10 +32,16 @@ const noCache = args.includes("--no-cache");
 let symbols = DEFAULT_SYMBOLS;
 
 if (screenArg) {
-  console.log(`\n📡 Fetching MarketInOut screen: ${screenArg}...`);
-  const stocks = await fetchScreen(screenArg);
-  symbols = stocks.map(s => s.symbol);
-  console.log(`   ${stocks.length} stocks from screener`);
+  const screenNames = screenArg.split(",").map(s => s.trim());
+  console.log(`\n📡 Fetching ${screenNames.length} MarketInOut screen(s): ${screenNames.join(", ")}...`);
+  const allSyms = new Set<string>();
+  for (const name of screenNames) {
+    const stocks = await fetchScreen(name);
+    for (const s of stocks) allSyms.add(s.symbol);
+    console.log(`   ${name}: ${stocks.length} stocks`);
+  }
+  symbols = [...allSyms];
+  console.log(`   → ${symbols.length} unique after merge`);
 } else if (symbolsFile) {
   const text = await Bun.file(symbolsFile).text();
   symbols = text.split("\n").map(s => s.trim()).filter(s => s && !s.startsWith("#"));
