@@ -27,6 +27,8 @@ TV_SESSION_SIGN=v3:your_session_sign
 
 Get these from your TradingView browser cookies (httpOnly `sessionid` and `sessionid_sign`).
 
+For MarketInOut screens, copy `screens.example.json` to `screens.json` (gitignored) and fill in your screener keys.
+
 ## Usage
 
 ```bash

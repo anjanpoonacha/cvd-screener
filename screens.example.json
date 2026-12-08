@@ -1,0 +1,31 @@
+{
+  "cc-d-setup":      { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "CC India Daily Setup" },
+  "cc-d-short":      { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "CC India Daily Short Setup" },
+  "cc-d-watchlist":   { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "CC India Daily Watchlist" },
+  "cc-m-npc":        { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "CC India Monthly NPC" },
+  "cc-m-ppc":        { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "CC India Monthly PPC" },
+  "cc-m-setup":      { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "CC India Monthly Setup" },
+  "cc-m-watchlist":   { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "CC India Monthly Watchlist" },
+  "cc-w-npc":        { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "CC India Weekly NPC" },
+  "cc-w-ppc":        { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "CC India Weekly PPC" },
+  "cc-w-setup":      { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "CC India Weekly Setup" },
+  "cc-w-watchlist":   { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "CC India Weekly Watchlist" },
+
+  "ppc":             { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "1.PPC NO SMA — strong impulse breakout + above-average volume" },
+  "weekly-setup":    { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "2.WeeklySetup" },
+  "india-strong":    { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "3.1 India Strong" },
+  "ppc-old":         { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "3.PPC" },
+  "css":             { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "4. CSS — contraction squeeze setup" },
+  "npc":             { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "4.NPC — negative pivotal candle" },
+  "ipo":             { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "5.IPO stocks" },
+  "big-movers":      { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "6.Big movers" },
+  "daily-setup-old": { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "1.Daily Setup (Nov 2025)" },
+
+  "setup-daily":     { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "1.1.Setup_Daily" },
+  "setup-weekly":    { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "1.2.Setup_Weekly" },
+  "setup-monthly":   { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "1.3.Setup_Monthly" },
+
+  "all-nse":         { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "All NSE stocks — full universe" },
+
+  "contraction":     { "url": "https://api.marketinout.com/run/screen?key=YOUR_SCREEN_KEY", "description": "Shortlist Contraction — contraction candle candidates" }
+}

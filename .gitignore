@@ -3,3 +3,8 @@ node_modules
 *.db
 output/
 data/
+screens.json
+__pycache__/
+*.pyc
+.serena/
+backups/
