@@ -4,5 +4,6 @@
   and advol(20) > 100 and advol(50) > 100
 
   /* ---------- npc this week ---------- */
-  and ((cvol > avol(5) * 1.0 or cvol > avol(20) * 1.0 or cvol > avol(100) * 1.0) and (atr(1) > atr(5) * 1.5 or atr(1) > atr(20) * 1.5 or atr(1) > atr(100) * 1.5) and sma(1) trend_dn 1)@weeks
+  and ((cvol > avol(5) * 1.5 or cvol > avol(20) * 1.5 or cvol > avol(100) * 1.5) and (atr(1) > atr(5) * 2.0 or atr(1) > atr(20) * 2.0 or atr(1) > atr(100) * 2.0) and sma(1) trend_dn 1)@weeks
+  and (sma(20) > sma(50))@weeks
 )
