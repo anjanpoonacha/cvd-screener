@@ -4,13 +4,6 @@
     bars() >= 80
     and advol(20) > 100 and advol(50) > 100
 
-    /* ---------- route: PPC in last 30 days OR strong for 30 days ---------- */
-    and (
-      ((cvol > avol(5) * 1.5 or cvol > avol(20) * 1.5 or cvol > avol(100) * 1.5) and (atr(1) > atr(5) * 1.5 or atr(1) > atr(20) * 1.5 or atr(1) > atr(100) * 1.5) and sma(1) trend_up 1)@[1..30]
-      or
-      (sma(20) >= sma(50) and price > sma(50))@{0..30}
-    )
-
     /* ---------- strength today ---------- */
     and ! (sma(20) trend_dn 20)
     and ! (price < sma(50) and sma(50) trend_dn 20)
@@ -29,9 +22,6 @@
     and type(stock)
     and advol(20) > 100
 
-    /* ---------- route: PPC in last 30 days ---------- */
-    and ((cvol > avol(5) * 1.5 or cvol > avol(20) * 1.5) and (atr(1) > atr(5) * 1.5 or atr(1) > atr(20) * 1.5) and sma(1) trend_up 1)@[1..30]
-
     /* ---------- strength today ---------- */
     and price > sma(20)
 
@@ -43,3 +33,26 @@
 )
 and exch(nse)
 and !sector(etf)
+/* ---------- route: recent PPC, sustained strength, or recent daily entry ---------- */
+and (
+  (bars() >= 80 and ((cvol > avol(5) * 1.5 or cvol > avol(20) * 1.5 or cvol > avol(100) * 1.5) and (atr(1) > atr(5) * 1.5 or atr(1) > atr(20) * 1.5 or atr(1) > atr(100) * 1.5) and sma(1) trend_up 1)@[1..30])
+  or (bars() < 80 and ((cvol > avol(5) * 1.5 or cvol > avol(20) * 1.5) and (atr(1) > atr(5) * 1.5 or atr(1) > atr(20) * 1.5) and sma(1) trend_up 1)@[1..30])
+  or (sma(20) >= sma(50) and price > sma(50))@{0..30}
+  or (
+    ((
+      exch(nse) and advol(20) > 100 and advol(50) > 100
+      and ! (price < sma(50) and sma(50) trend_dn 20)
+      and price > sma(50) and price > c[1]
+      and atr(1) > atr(20) * 0.8
+      and price > low + ((high - low) * 0.5)
+    )
+    or (
+      exch(nse) and bars() < 80 and type(stock) and advol(20) > 100
+      and ! (sma(20) trend_dn 20)
+      and price > sma(10) and price > c[1]
+      and atr(1) > atr(20) * 0.6
+      and price > low + ((high - low) * 0.4)
+    ))
+    and !sector(etf)
+  )@[0..15]
+)
