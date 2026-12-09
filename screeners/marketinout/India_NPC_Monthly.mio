@@ -1,0 +1,8 @@
+(
+  exch(nse)
+  and !sector(etf)
+  and advol(20) > 100 and advol(50) > 100
+
+  /* ---------- npc this month ---------- */
+  and ((cvol > avol(5) * 1.0 or cvol > avol(20) * 1.0 or cvol > avol(100) * 1.0) and (atr(1) > atr(5) * 1.5 or atr(1) > atr(20) * 1.5 or atr(1) > atr(100) * 1.5) and sma(1) trend_dn 1)@months
+)

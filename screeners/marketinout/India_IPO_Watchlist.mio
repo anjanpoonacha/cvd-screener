@@ -1,0 +1,7 @@
+(
+  exch(nse)
+  and type(stock)
+  and !sector(etf)
+  and days_since_ipo() < 10*31
+  and advol(20) > 100
+)

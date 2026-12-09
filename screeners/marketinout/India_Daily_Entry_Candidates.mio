@@ -1,8 +1,8 @@
 (
   (
     exch(nse)
-    and advol(20) > 50
-    and advol(50) > 50
+    and advol(20) > 100
+    and advol(50) > 100
     and ! (price < sma(50) and sma(50) trend_dn 20)
     and price > sma(50)
     and price > c[1]
@@ -14,7 +14,7 @@
     exch(nse)
     and bars() < 80
     and type(stock)
-    and advol(20) > 50
+    and advol(20) > 100
     and ! (sma(20) trend_dn 20)
     and price > sma(10)
     and price > c[1]
