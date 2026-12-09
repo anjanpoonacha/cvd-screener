@@ -1,0 +1,2 @@
+exch(nse) and cap > 100 and price > 100 and rsi(14) > 50 and sma(50) > sma(200) and avol > 1 
+

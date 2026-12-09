@@ -1,0 +1,8 @@
+exch(nse) and !sector(etf) 
+
+and (!(sma(20) trend_dn 10) or (sma(10) - sma(20) > 0)@{0..10})
+
+
+// turnover
+and ((avg(price*volume,30) >150000000) @{0..30})
+ 

@@ -1,0 +1,1 @@
+(exch(nse) and avg((vol * price),100) > 100000000 and avg((vol * price),20) > 100000000 and ((cvol > avol(20) * 1.5 or cvol > avol(100) * 1.5 or cvol > avol(5) * 1.5))  and ((atr(1) > atr(20) * 1.5 or atr(1) > atr(100) * 1.5 or atr(1) > atr(5) * 1.5) ) and sma(1) trend_dn 1 )

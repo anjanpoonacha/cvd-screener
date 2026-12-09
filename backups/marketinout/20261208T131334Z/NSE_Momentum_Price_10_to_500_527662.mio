@@ -1,0 +1,1 @@
+exch(nse) and last > 10 and last < 500 and chavg > 2 and sma(20) < sma(1) and sma(50) < sma(20) and avg(price * volume, 20) > 30000000

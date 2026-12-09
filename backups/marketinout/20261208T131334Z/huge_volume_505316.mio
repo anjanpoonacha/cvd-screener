@@ -1,0 +1,22 @@
+((
+// exch(bse) or
+ exch(nse)) 
+
+and (avg(vol*price,4) > 30000000) 
+
+// 2 times the avg volume
+and (
+(vol * price > 2 * avg(vol * price, 20))
+)
+
+ and close > 1.03 * close@1
+
+and sortby(vol * price, desc)
+
+and show((vol * price))
+
+
+// and show((vol * price - avg(vol * price, 20)) / avg(vol * price, 20) as turnover_difference)
+)
+
+@[0..15]

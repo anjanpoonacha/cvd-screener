@@ -1,0 +1,2 @@
+(exch(nse) and avg((vol * price),100) > 50000000 and avg((vol * price),20) > 50000000 
+and count(close > sma(20), 63) >= 55) and hist(06/30/2023)

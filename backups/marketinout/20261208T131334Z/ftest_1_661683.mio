@@ -1,0 +1,14 @@
+// early stage accumulation scanner
+// volume surge with momentum confirmation
+exch(nse)
+and advol(21) > 10
+and price > 20
+and volchavg > 40
+and rvol > 1.5
+and ema(8) > ema(21)
+and rsi(14) > 45
+and rsi(14) < 65
+and close > ema(50)
+and roc(21) > 0
+
+and !sector(etf)

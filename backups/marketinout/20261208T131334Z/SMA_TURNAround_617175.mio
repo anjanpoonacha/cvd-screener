@@ -1,0 +1,15 @@
+exch(nse) and 
+
+advol > 15 and 
+
+sma(20) > sma(20)@10 and
+sma(20) > sma(20)@9 and
+sma(20) > sma(20)@8 and
+sma(20) > sma(20)@7 and
+sma(20) > sma(20)@6 and
+sma(20) > sma(20)@5 and
+sma(20) > sma(20)@4 and
+sma(20) > sma(20)@3 and
+sma(20) > sma(20)@2 and
+sma(20) > sma(20)@1 and
+price > sma(20) 

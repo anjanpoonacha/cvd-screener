@@ -1,0 +1,5 @@
+(exch(nse)  and 
+options(yes)
+ and  price < sma(20)  and count(sma(20) trend_dn 1, 25) >= 20  and count(close < sma(20), 25) >= 20 and c < c[1]  and ((atr(1) > atr(20) * 1 or atr(1) > atr(100) * 1 or atr(1) > atr(5) * 1) ) )
+
+and hist(12/01/2024)

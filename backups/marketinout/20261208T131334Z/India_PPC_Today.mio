@@ -1,0 +1,22 @@
+(
+  /* ---------- established stocks (80+ candles) ---------- */
+  (
+    bars() >= 80
+    and advol(20) > 50 and advol(50) > 50
+
+    /* ---------- ppc today ---------- */
+    and ((cvol > avol(5) * 1.5 or cvol > avol(20) * 1.5 or cvol > avol(100) * 1.5) and (atr(1) > atr(5) * 1.5 or atr(1) > atr(20) * 1.5 or atr(1) > atr(100) * 1.5) and sma(1) trend_up 1)
+  )
+  or
+  /* ---------- young stocks (20-79 candles) ---------- */
+  (
+    bars() < 80 and bars() >= 20
+    and type(stock)
+    and advol(20) > 50
+
+    /* ---------- ppc today ---------- */
+    and ((cvol > avol(5) * 1.5 or cvol > avol(20) * 1.5) and (atr(1) > atr(5) * 1.5 or atr(1) > atr(20) * 1.5) and sma(1) trend_up 1)
+  )
+)
+and exch(nse)
+and !sector(etf)

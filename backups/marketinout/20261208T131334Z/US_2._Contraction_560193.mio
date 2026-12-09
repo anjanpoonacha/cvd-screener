@@ -1,0 +1,2 @@
+(exch(nyse,nasdaq) and type(stock) and advol(30) > 3 and ! (sma(20) < sma(50))@{0..20} and ! (price < sma(50) and sma(50) trend_dn 20)   and (price > sma(100) or price > sma(200))  and  (sma(200) trend_up 60) and natr(50) > 1.5 and  price > sma(50) - arange(0) and( (atr(1) < atr(5) * 0.5 or atr(1) < atr(20) * 0.5 or atr(1) < atr(50) * 0.5) or (price < high[1] and price > low[1] and (atr(1) < atr(5) * 0.75 or atr(1) < atr(20) * 0.75 or atr(1) < atr(50) * 0.75))) and (pgo(50) < 2.5 or pgo(20) < 2.5) and (rsi(7) < 60)@1)
+@[1..4]
