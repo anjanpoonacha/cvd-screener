@@ -22,8 +22,8 @@
     and type(stock)
     and prefer(advol(20), advol(15)) > 100
 
-    /* ---------- trend: uptrend intact, or recovering; sma(20)/sma(15) slope when sma(30) is unavailable ---------- */
-    and prefer(sma(20) >= sma(30) or (sma(20) > sma(20)@1 and price > sma(30)), sma(20) >= sma(20)@1 and price > sma(20), sma(15) >= sma(15)@1 and price > sma(15))
+    /* ---------- trend: uptrend intact, or recovering; non-falling sma(20)/sma(15) when sma(30) is unavailable ---------- */
+    and prefer(sma(20) >= sma(30) or (sma(20) > sma(20)@1 and price > sma(30)), sma(20) >= sma(20)@1, sma(15) >= sma(15)@1)
     and ! (price < prefer(sma(50), sma(30), sma(20), sma(15)) - prefer(atr(50), atr(30), atr(20), atr(15)))
 
     /* ---------- contraction today; pgo(n) needs about 2n bars ---------- */
@@ -54,6 +54,6 @@ and (
       and price > low + ((high - low) * 0.4)
     ))
     and !sector(etf)
-    and (bars() >= 80 or (bars() >= 15 and prefer(sma(20) >= sma(30) or (sma(20) > sma(20)@1 and price > sma(30)), sma(20) >= sma(20)@1 and price > sma(20), sma(15) >= sma(15)@1 and price > sma(15))))
+    and (bars() >= 80 or (bars() >= 15 and prefer(sma(20) >= sma(30) or (sma(20) > sma(20)@1 and price > sma(30)), sma(20) >= sma(20)@1, sma(15) >= sma(15)@1)))
   )@[0..15]
 )
