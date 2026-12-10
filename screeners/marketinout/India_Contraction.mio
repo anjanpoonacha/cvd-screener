@@ -4,10 +4,10 @@
     bars() >= 80
     and advol(20) > 100 and advol(50) > 100
 
-    /* ---------- strength today ---------- */
-    and ! (sma(20) trend_dn 20)
+    /* ---------- trend: uptrend intact, or recovering above sma(30) ---------- */
+    and prefer(sma(20) >= sma(30) or (sma(20) > sma(20)@1 and price > sma(30)))
     and ! (price < sma(50) and sma(50) trend_dn 20)
-    and ! (price < (sma(50) - atr(50)))
+    and ! (price < prefer(sma(50), sma(30), sma(20)) - prefer(atr(50), atr(30), atr(20)))
     and (natr(50) > 3 or options(yes))
 
     /* ---------- contraction today ---------- */
@@ -22,8 +22,9 @@
     and type(stock)
     and advol(20) > 100
 
-    /* ---------- trend ---------- */
-    and (! (sma(20) trend_dn 5) or (bars() >= 55 and ! (sma(50) trend_dn 5)))
+    /* ---------- trend: uptrend intact, or recovering above sma(30) ---------- */
+    and prefer(sma(20) >= sma(30) or (sma(20) > sma(20)@1 and price > sma(30)))
+    and ! (price < prefer(sma(50), sma(30), sma(20)) - prefer(atr(50), atr(30), atr(20)))
 
     /* ---------- contraction today ---------- */
     and ((atr(1) < atr(5) * 0.5 or atr(1) < atr(20) * 0.5) or (price < high[1] and price > low[1] and (atr(1) < atr(5) * 0.75 or atr(1) < atr(20) * 0.75)))
@@ -53,6 +54,6 @@ and (
       and price > low + ((high - low) * 0.4)
     ))
     and !sector(etf)
-    and (bars() >= 80 or (bars() >= 25 and (! (sma(20) trend_dn 5) or (bars() >= 55 and ! (sma(50) trend_dn 5)))))
+    and (bars() >= 80 or (bars() >= 25 and prefer(sma(20) >= sma(30) or (sma(20) > sma(20)@1 and price > sma(30)))))
   )@[0..15]
 )
