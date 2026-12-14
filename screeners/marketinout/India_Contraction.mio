@@ -12,8 +12,11 @@ and (
 and prefer(sma(20) >= sma(30) or (sma(20) > sma(20)@1 and price > sma(30)), sma(20) >= sma(20)@1, sma(15) >= sma(15)@1)
 and ! (price < prefer(sma(50), sma(30), sma(20), sma(15)) - prefer(atr(50), atr(30), atr(20), atr(15)))
 
-/* ---------- contraction today: range < 0.5 x ATR, or < 0.75 x ATR inside yesterday's range; atr(50) only for 80+ candles ---------- */
-and atr(1) < math.max(atr(5), math.max(prefer(atr(20), atr(15)), if(bars() >= 80, atr(50), 0))) * if(price < high[1] and price > low[1], 0.75, 0.5)
+/* ---------- contraction today: range < 0.5 x ATR, or < 0.75 x ATR inside yesterday's range, or < 0.9 x ATR on volume below half the 20-day average (run after market close); atr(50) only for 80+ candles ---------- */
+and (
+  atr(1) < math.max(atr(5), math.max(prefer(atr(20), atr(15)), if(bars() >= 80, atr(50), 0))) * if(price < high[1] and price > low[1], 0.75, 0.5)
+  or (atr(1) < math.max(atr(5), math.max(prefer(atr(20), atr(15)), if(bars() >= 80, atr(50), 0))) * 0.9 and cvol < avol(20) * 0.5)
+)
 /* pgo(n) needs about 2n candles */
 and (prefer(pgo(20), pgo(15), pgo(10), pgo(7)) < 2.5 or pgo(50) < 2.5)
 and (rsi(7) < 60)@1
