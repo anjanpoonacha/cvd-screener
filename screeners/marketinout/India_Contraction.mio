@@ -19,7 +19,8 @@ and (
 )
 /* pgo(n) needs about 2n candles */
 and (prefer(pgo(20), pgo(15), pgo(10), pgo(7)) < 2.5 or pgo(50) < 2.5)
-and (rsi(7) < 60)@1
+/* yesterday's rsi(7) < 60, or < 70 when rsi is falling today */
+and ((rsi(7) < 60)@1 or ((rsi(7) < 70)@1 and rsi(7) <= rsi(7)@1))
 
 /* ---------- route: PPC in last 30 days, sustained strength, or daily entry in last 15 days ---------- */
 and (
