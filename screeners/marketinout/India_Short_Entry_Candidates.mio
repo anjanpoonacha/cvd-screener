@@ -1,0 +1,16 @@
+(
+  exch(nse)
+  and !sector(etf)
+  and options(yes)
+  and advol(20) > 100
+  and advol(50) > 100
+
+  /* ---------- downtrend context ---------- */
+  and ! (price > sma(50) and sma(50) trend_up 20)
+  and price < sma(50)
+
+  /* ---------- short trigger today ---------- */
+  and price < c[1]
+  and atr(1) > atr(20) * 0.8
+  and (price < high - ((high - low) * 0.5))
+)
