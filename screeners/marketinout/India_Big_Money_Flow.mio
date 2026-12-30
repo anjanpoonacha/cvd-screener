@@ -1,16 +1,16 @@
 /* India - Big Money Flow
-   Persistent institutional accumulation footprint across highly liquid stocks (>= 50 cr/day):
-   - Clean net inflow > 15% of 20-day turnover (upper-half up closes minus lower-half down closes)
-   - Anti-spoof: no single day > 25% of 20-day turnover; >= 3 heavy accumulation days beating distribution days
-   - Early rotation friendly: beating Nifty 500 over 1 month (21d) and above SMA30
+   Persistent institutional accumulation footprint across highly liquid stocks (>= 50 cr/day) -
+   - Clean net inflow > 15 pct of 20-day turnover (upper-half up closes minus lower-half down closes)
+   - Anti-spoof - no single day > 25 pct of 20-day turnover, >= 3 heavy accumulation days beating distribution days
+   - Early rotation friendly - beating Nifty 500 over 1 month (21d) and above SMA30
    - Sorted by net rupee inflow (crore) so institutional size leads over smallcap ratios */
 
 exch(nse) and type(stock) and !sector(etf) and advol(50) > 500 and bars() >= 100
 
-/* ---------- clean net inflow > 15% of 20-day turnover ---------- */
+/* ---------- clean net inflow > 15 pct of 20-day turnover ---------- */
 and sum(iff(c > c[1] and c > (h + l) / 2, dvol, iff(c < c[1] and c < (h + l) / 2, 0 - dvol, 0)), 20) > 0.15 * sum(dvol, 20)
 
-/* ---------- anti-spoof: persistent accumulation, not 1-2 spike candles ---------- */
+/* ---------- anti-spoof - persistent accumulation, not 1-2 spike candles ---------- */
 and max(dvol, 20) < 0.25 * sum(dvol, 20)
 and count(c > c[1] and c > (h + l) / 2 and v > avol(50), 20) >= 3
 and count(c > c[1] and c > (h + l) / 2 and v > avol(50), 20) > count(c < c[1] and c < (h + l) / 2 and v > avol(50), 20)

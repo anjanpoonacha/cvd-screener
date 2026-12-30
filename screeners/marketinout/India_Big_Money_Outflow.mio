@@ -1,16 +1,16 @@
 /* India - Big Money Outflow
-   Persistent institutional selling / risk-off across highly liquid stocks (>= 50 cr/day):
-   - Clean net outflow > 15% of 20-day turnover (catches both heavy exits and steady silent bleeding)
-   - Anti-spoof: no single day > 25% of 20-day turnover; >= 2 heavy distribution days beating accumulation days, plus >= 6 clean down days
+   Persistent institutional selling / risk-off across highly liquid stocks (>= 50 cr/day) -
+   - Clean net outflow > 15 pct of 20-day turnover (catches both heavy exits and steady silent bleeding)
+   - Anti-spoof - no single day > 25 pct of 20-day turnover, >= 2 heavy distribution days beating accumulation days, plus >= 6 clean down days
    - No volume-expansion requirement so quiet institutional liquidation is not missed
-   - Lagging Nifty 500 over 1 month (21d) and below SMA30; sorted by net rupee outflow (crore) */
+   - Lagging Nifty 500 over 1 month (21d) and below SMA30, sorted by net rupee outflow (crore) */
 
 exch(nse) and type(stock) and !sector(etf) and advol(50) > 500 and bars() >= 100
 
-/* ---------- clean net outflow > 15% of 20-day turnover ---------- */
+/* ---------- clean net outflow > 15 pct of 20-day turnover ---------- */
 and sum(iff(c < c[1] and c < (h + l) / 2, dvol, iff(c > c[1] and c > (h + l) / 2, 0 - dvol, 0)), 20) > 0.15 * sum(dvol, 20)
 
-/* ---------- anti-spoof: persistent selling, catches silent bleeding without 1-day crash spikes ---------- */
+/* ---------- anti-spoof - persistent selling, catches silent bleeding without 1-day crash spikes ---------- */
 and max(dvol, 20) < 0.25 * sum(dvol, 20)
 and count(c < c[1] and c < (h + l) / 2, 20) >= 6
 and count(c < c[1] and c < (h + l) / 2 and v > avol(50), 20) >= 2

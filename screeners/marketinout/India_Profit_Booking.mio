@@ -1,8 +1,8 @@
 /* India - Profit Booking (Distribution in Leaders)
-   Catches institutional profit-taking inside existing liquid winners (>= 50 cr/day) before full breakdown:
-   - Still a leader: above SMA200 and outperforming Nifty 500 over 3 months
-   - Distribution footprint: >= 6 clean down-half days, >= 2 heavy distribution days beating accumulation days, net rupee outflow > 10%
-   - No 1.2x turnover spike requirement so quiet profit-taking into strength is captured; sorted by net rupee outflow (crore) */
+   Catches institutional profit-taking inside existing liquid winners (>= 50 cr/day) before full breakdown -
+   - Still a leader - above SMA200 and outperforming Nifty 500 over 3 months
+   - Distribution footprint - >= 6 clean down-half days, >= 2 heavy distribution days beating accumulation days, net rupee outflow > 10 pct
+   - No 1.2x turnover spike requirement so quiet profit-taking into strength is captured, sorted by net rupee outflow (crore) */
 
 exch(nse) and type(stock) and !sector(etf) and advol(50) > 500 and bars() >= 200
 

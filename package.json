@@ -7,7 +7,9 @@
     "report": "bun src/report.ts",
     "export": "bun src/export.ts",
     "screens": "bun src/marketinout.ts list",
-    "test": "bun test"
+    "test": "bun test",
+    "mio:check": "bun src/mio-formula.ts",
+    "mio:fix": "bun src/mio-formula.ts --fix"
   },
   "dependencies": {
     "ws": "^8.18.0"
